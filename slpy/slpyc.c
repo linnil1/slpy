@@ -1,8 +1,9 @@
 #include<Python.h>
+#include<limits.h>
 // from sl.c
 extern int N;
 extern char* output_map;
-void windowInit(int c, int l,char *arg);
+int windowInit(int c, int l,char *arg);
 void windowDestroy(void);
 void mapModify(int n);
 
@@ -14,7 +15,12 @@ static PyObject * slpyc_init(PyObject *self, PyObject *args)
 	const char *arg;
 	if (!PyArg_ParseTuple(args, "iis", &c,&l,&arg))
 		return NULL;
-	windowInit(c,l,(char *)arg);
+	if (c < 0 || l <= 0 || (long long)l * ((long long)c + 1) > INT_MAX) {
+		PyErr_SetString(PyExc_ValueError, "invalid width or height");
+		return NULL;
+	}
+	if (windowInit(c,l,(char *)arg) != 0)
+		return PyErr_NoMemory();
 	sl_step=0;
 	Py_RETURN_NONE;
 }

@@ -36,7 +36,7 @@ int COLS,LINES,N;
 
 int  my_mvaddstr(int y, int x, char *str);
 void my_output(void);
-void windowInit(int c, int l, char *arg);
+int windowInit(int c, int l, char *arg);
 void windowDestroy(void);
 int  count(void);
 int  addchModify(int y, int x, char c);
@@ -91,7 +91,7 @@ void option(char *str)
     }
 }
 
-void windowInit(int c, int l, char *arg)
+int windowInit(int c, int l, char *arg)
 {
     // set var
     extern int COLS,LINES,N;
@@ -119,10 +119,13 @@ void windowInit(int c, int l, char *arg)
     // init output string
     int x;
     output_map = (char *)malloc(sizeof(char)*LINES*(COLS+1));
+    if (output_map == NULL)
+        return -1;
     memset(output_map,' ',     (sizeof(char)*LINES*(COLS+1)));
     for(x=0; x<LINES; ++x)
         output_map[x*(COLS+1)+COLS]='\n';
     output_map[LINES*(COLS+1)-1]='\0';
+    return 0;
 }
 
 void windowDestroy()
